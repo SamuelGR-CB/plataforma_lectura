@@ -1,0 +1,20 @@
+{% extends 'libros/base.html' %}
+
+{% block content %}
+<div class="categories-container">
+  <h2>Todas las Categorías</h2>
+  
+  <div class="categories-grid">
+    {% for categoria in categorias %}
+      <div class="category-card">
+        <div class="category-icon">
+          <i class="fas fa-book"></i>
+        </div>
+        <h3>{{ categoria.categoria.nombre }}</h3>
+        <p>{{ categoria.count }} libros</p>
+        <a href="{% url 'buscar' %}?categoria={{ categoria.categoria.nombre }}" class="btn">Explorar</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

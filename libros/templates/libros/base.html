@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>{% block title %}Plataforma de Lectura{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/style.css">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- Barra de navegación -->
+  <nav class="navbar">
+    <a href="{% url 'index' %}" class="logo">Plataforma de Lectura</a>
+    <ul>
+      <li><a href="{% url 'index' %}">Inicio</a></li>
+      <li><a href="{% url 'buscar' %}">Búsqueda Avanzada</a></li>
+      <li><a href="{% url 'categorias' %}">Categorías</a></li>
+      <li><a href="{% url 'autores' %}">Autores</a></li>
+      {% if user.is_authenticated %}
+        <li><a href="{% url 'perfil' %}">Mi Perfil</a></li>
+        {% if user.is_staff %}
+          <li><a href="{% url 'admin_panel' %}">Administración</a></li>
+        {% endif %}
+        <li><a href="{% url 'logout' %}">Cerrar Sesión</a></li>
+      {% else %}
+        <li><a href="{% url 'login' %}">Iniciar Sesión</a></li>
+        <li><a href="{% url 'registro' %}">Registrarse</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <main>
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+  </main>
+  
+  <footer>
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>Plataforma de Lectura</h3>
+        <p>El mejor lugar para descubrir y disfrutar de libros de ciencia ficción y fantasía.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Enlaces rápidos</h3>
+        <ul>
+          <li><a href="{% url 'index' %}">Inicio</a></li>
+          <li><a href="{% url 'categorias' %}">Categorías</a></li>
+          <li><a href="{% url 'autores' %}">Autores</a></li>
+          <li><a href="{% url 'buscar' %}">Búsqueda avanzada</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contacto</h3>
+        <p>email@ejemplo.com</p>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+    <p class="copyright">&copy; 2025 Plataforma de Lectura. Todos los derechos reservados.</p>
+  </footer>
+  
+  <script src="/static/js/script.js"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

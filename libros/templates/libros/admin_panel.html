@@ -1,0 +1,110 @@
+{% extends 'libros/base.html' %}
+
+{% block content %}
+<div class="admin-container">
+  <h2>Panel de Administración</h2>
+  
+  <div class="admin-tabs">
+    <button class="tab-btn active" data-tab="books">Gestionar Libros</button>
+    <button class="tab-btn" data-tab="authors">Gestionar Autores</button>
+    <button class="tab-btn" data-tab="categories">Gestionar Categorías</button>
+  </div>
+  
+  <div id="books-tab" class="tab-content active">
+    <h3>Agregar Nuevo Libro</h3>
+    <form method="post" enctype="multipart/form-data" class="admin-form">
+      {% csrf_token %}
+      <input type="hidden" name="libro" value="true">
+      {{ form_libro.as_p }}
+      <button type="submit" class="btn">Agregar Libro</button>
+    </form>
+    
+    <h3>Libros Existentes ({{ libros.count }})</h3>
+    <div class="book-list">
+      {% for libro in libros %}
+        <div class="book-item-admin">
+          <div class="book-info">
+            <h4>{{ libro.titulo }}</h4>
+            <p>{{ libro.autor.nombre }} - {{ libro.categoria.nombre }}</p>
+          </div>
+          <div class="book-actions">
+            <a href="{% url 'detalle_libro' libro.id %}" class="btn">Ver</a>
+            <a href="{% url 'eliminar_libro' libro.id %}" class="btn btn-danger" onclick="return confirm('¿Estás seguro de que quieres eliminar este libro?')">Eliminar</a>
+          </div>
+        </div>
+      {% empty %}
+        <p>No hay libros registrados.</p>
+      {% endfor %}
+    </div>
+  </div>
+  
+  <div id="authors-tab" class="tab-content">
+    <h3>Agregar Nuevo Autor</h3>
+    <form method="post" enctype="multipart/form-data" class="admin-form">
+      {% csrf_token %}
+      <input type="hidden" name="autor" value="true">
+      {{ form_autor.as_p }}
+      <button type="submit" class="btn">Agregar Autor</button>
+    </form>
+    
+    <h3>Autores Existentes ({{ autores.count }})</h3>
+    <div id="existingAuthors">
+      {% for autor in autores %}
+        <div class="author-item">
+          <div class="author-info">
+            <h4>{{ autor.nombre }}</h4>
+            <p>{{ autor.nacionalidad }}</p>
+          </div>
+          <div class="author-actions">
+            <a href="{% url 'eliminar_autor' autor.id %}" class="btn btn-danger" onclick="return confirm('¿Estás seguro de que quieres eliminar este autor?')">Eliminar</a>
+          </div>
+        </div>
+      {% empty %}
+        <p>No hay autores registrados.</p>
+      {% endfor %}
+    </div>
+  </div>
+  
+  <div id="categories-tab" class="tab-content">
+    <h3>Agregar Nueva Categoría</h3>
+    <form method="post" class="admin-form">
+      {% csrf_token %}
+      <input type="hidden" name="categoria" value="true">
+      {{ form_categoria.as_p }}
+      <button type="submit" class="btn">Agregar Categoría</button>
+    </form>
+    
+    <h3>Categorías Existentes ({{ categorias.count }})</h3>
+    <div id="existingCategories">
+      {% for categoria in categorias %}
+        <div class="category-item">
+          <div class="category-info">
+            <h4>{{ categoria.nombre }}</h4>
+            <p>{{ categoria.descripcion|truncatewords:10 }}</p>
+          </div>
+          <div class="category-actions">
+            <a href="{% url 'eliminar_categoria' categoria.id %}" class="btn btn-danger" onclick="return confirm('¿Estás seguro de que quieres eliminar esta categoría?')">Eliminar</a>
+          </div>
+        </div>
+      {% empty %}
+        <p>No hay categorías registradas.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Funcionalidad de pestañas
+  document.querySelectorAll('.tab-btn').forEach(button => {
+    button.addEventListener('click', () => {
+      // Desactivar todas las pestañas
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      // Activar la pestaña seleccionada
+      button.classList.add('active');
+      document.getElementById(`${button.dataset.tab}-tab`).classList.add('active');
+    });
+  });
+</script>
+{% endblock %}

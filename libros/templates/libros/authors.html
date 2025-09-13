@@ -1,0 +1,66 @@
+{% extends 'libros/base.html' %}
+
+{% block content %}
+<div class="authors-container">
+  <h2>Nuestros Autores</h2>
+  
+  <div class="authors-filter">
+    <input type="text" id="authorSearch" placeholder="Buscar autor..." value="{{ query }}">
+    <select id="authorSort">
+      <option value="name" {% if orden == "name" %}selected{% endif %}>Ordenar por nombre</option>
+      <option value="popularity" {% if orden == "popularity" %}selected{% endif %}>Ordenar por popularidad</option>
+      <option value="books" {% if orden == "books" %}selected{% endif %}>Ordenar por número de libros</option>
+    </select>
+  </div>
+  
+  <div class="authors-grid">
+    {% for autor in autores %}
+      <div class="author-card detailed">
+        <div class="author-avatar">
+          {% if autor.imagen %}
+            <img src="{{ autor.imagen.url }}" alt="{{ autor.nombre }}">
+          {% else %}
+            <i class="fas fa-user"></i>
+          {% endif %}
+        </div>
+        <h3>{{ autor.nombre }}</h3>
+        <p class="author-bio">{{ autor.biografia|truncatewords:20 }}</p>
+        <p class="author-meta">{{ autor.libro_set.count }} libros</p>
+        <div class="author-rating">
+          {% with rating=autor.libro_set.all|dictsortreversed:"rating"|first %}
+            {% if rating %}
+              {% with ''|center:rating.rating as range %}
+                {% for _ in range %}
+                  <i class="fas fa-star"></i>
+                {% endfor %}
+              {% endwith %}
+            {% endif %}
+          {% endwith %}
+        </div>
+        <a href="{% url 'buscar' %}?autor={{ autor.nombre }}" class="btn">Ver libros</a>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  // Búsqueda y ordenamiento de autores
+  document.getElementById('authorSearch').addEventListener('input', function() {
+    const query = this.value.toLowerCase();
+    const authorCards = document.querySelectorAll('.author-card');
+    
+    authorCards.forEach(card => {
+      const authorName = card.querySelector('h3').textContent.toLowerCase();
+      if (authorName.includes(query)) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  });
+  
+  document.getElementById('authorSort').addEventListener('change', function() {
+    window.location.href = '{% url "autores" %}?orden=' + this.value;
+  });
+</script>
+{% endblock %}

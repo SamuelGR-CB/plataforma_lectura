@@ -1,0 +1,100 @@
+{% extends 'libros/base.html' %}
+
+{% block content %}
+<!-- Contenido principal -->
+<header class="main-header">
+  <h1>Explora Nuestra Biblioteca</h1>
+  <div class="search-container">
+    <form action="{% url 'buscar' %}" method="get">
+      <input type="text" name="q" placeholder="Buscar libros, autores o categorías...">
+      <a href="{% url 'buscar' %}" class="advanced-search-link">Búsqueda Avanzada <i class="fas fa-arrow-right"></i></a>
+    </form>
+  </div>
+  
+  <div class="categories-preview">
+    <h2>Categorías Populares</h2>
+    <div class="category-tags">
+      {% for categoria in categorias|slice:":5" %}
+        <span class="category-tag">{{ categoria.nombre }}</span>
+      {% endfor %}
+      <a href="{% url 'categorias' %}" class="see-all">Ver todas <i class="fas fa-chevron-right"></i></a>
+    </div>
+  </div>
+</header>
+
+<section class="featured-books">
+  <h2>Libros Destacados</h2>
+  <div class="book-filters">
+    <span>Filtrar por:</span>
+    <form method="get" action="{% url 'index' %}" class="filter-form">
+      <select name="categoria" onchange="this.form.submit()">
+        <option value="">Todas las categorías</option>
+        {% for categoria in categorias %}
+          <option value="{{ categoria.nombre }}" {% if categoria_filtro == categoria.nombre %}selected{% endif %}>
+            {{ categoria.nombre }}
+          </option>
+        {% endfor %}
+      </select>
+      <select name="rating" onchange="this.form.submit()">
+        <option value="">Cualquier rating</option>
+        <option value="4" {% if rating_filtro == "4" %}selected{% endif %}>4+ estrellas</option>
+        <option value="3" {% if rating_filtro == "3" %}selected{% endif %}>3+ estrellas</option>
+      </select>
+      <select name="orden" onchange="this.form.submit()">
+        <option value="titulo" {% if orden == "titulo" %}selected{% endif %}>Ordenar por título</option>
+        <option value="rating" {% if orden == "rating" %}selected{% endif %}>Ordenar por rating</option>
+        <option value="fecha" {% if orden == "fecha" %}selected{% endif %}>Ordenar por fecha</option>
+      </select>
+    </form>
+  </div>
+  
+  <div class="book-list">
+    {% for libro in libros %}
+      <div class="book-item">
+        <img src="{% if libro.imagen %}{{ libro.imagen.url }}{% else %}/static/images/default-book.jpg{% endif %}" alt="Portada de {{ libro.titulo }}">
+        <div class="book-item-content">
+          <span class="book-category">{{ libro.categoria.nombre }}</span>
+          <h3>{{ libro.titulo }}</h3>
+          <p class="book-meta"><strong>Autor:</strong> {{ libro.autor.nombre }} | <strong>Publicado:</strong> {{ libro.fecha_publicacion }}</p>
+          <div class="rating">
+            {% with ''|center:libro.rating as range %}
+              {% for _ in range %}
+                <i class="fas fa-star"></i>
+              {% endfor %}
+            {% endwith %}
+            {% if libro.rating|floatformat:0 != libro.rating %}
+              <i class="fas fa-star-half-alt"></i>
+            {% endif %}
+            <span>({{ libro.rating }})</span>
+          </div>
+          <p class="book-description">{{ libro.descripcion|truncatewords:30 }}</p>
+          <a href="{% url 'detalle_libro' libro.id %}" class="btn">Ver Detalles</a>
+        </div>
+      </div>
+    {% empty %}
+      <p>No se encontraron libros.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="top-authors">
+  <h2>Autores Destacados</h2>
+  <div class="authors-grid">
+    {% for autor in autores %}
+      <div class="author-card">
+        <div class="author-avatar">
+          {% if autor.imagen %}
+            <img src="{{ autor.imagen.url }}" alt="{{ autor.nombre }}">
+          {% else %}
+            <i class="fas fa-user"></i>
+          {% endif %}
+        </div>
+        <h3>{{ autor.nombre }}</h3>
+        <p>{{ autor.nacionalidad }}</p>
+        <a href="{% url 'buscar' %}?autor={{ autor.nombre }}" class="btn">Ver libros</a>
+      </div>
+    {% endfor %}
+  </div>
+  <a href="{% url 'autores' %}" class="see-all">Ver todos los autores <i class="fas fa-chevron-right"></i></a>
+</section>
+{% endblock %}

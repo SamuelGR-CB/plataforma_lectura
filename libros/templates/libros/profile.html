@@ -1,0 +1,83 @@
+{% extends 'libros/base.html' %}
+
+{% block content %}
+<div class="profile-container">
+  <h2>Mi Perfil</h2>
+  
+  <div class="profile-info">
+    <div class="profile-header">
+      <div class="profile-avatar">
+        {% if perfil.avatar %}
+          <img src="{{ perfil.avatar.url }}" alt="Avatar de {{ user.username }}">
+        {% else %}
+          <img src="/static/images/placeholder-avatar.png" alt="Avatar por defecto">
+        {% endif %}
+      </div>
+      <div class="profile-details">
+        <h3>{{ user.username }}</h3>
+        <p>{{ user.email }}</p>
+        <p>Miembro desde: {{ user.date_joined|date:"d M Y" }}</p>
+      </div>
+    </div>
+    
+    <form method="post" enctype="multipart/form-data" class="profile-form">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="id_biografia">Biografía:</label>
+        {{ form.biografia }}
+      </div>
+      <div class="form-group">
+        <label for="id_fecha_nacimiento">Fecha de nacimiento:</label>
+        {{ form.fecha_nacimiento }}
+      </div>
+      <div class="form-group">
+        <label for="id_avatar">Avatar:</label>
+        {{ form.avatar }}
+      </div>
+      <button type="submit" class="btn">Actualizar Perfil</button>
+    </form>
+  </div>
+  
+  <div class="profile-sections">
+    <div class="profile-section">
+      <h3>Libros Favoritos ({{ favoritos.count }})</h3>
+      <div class="book-list">
+        {% for libro in favoritos %}
+          <div class="book-item">
+            <img src="{% if libro.imagen %}{{ libro.imagen.url }}{% else %}/static/images/default-book.jpg{% endif %}" alt="Portada de {{ libro.titulo }}">
+            <div class="book-item-content">
+              <h4>{{ libro.titulo }}</h4>
+              <p>{{ libro.autor.nombre }}</p>
+              <a href="{% url 'detalle_libro' libro.id %}" class="btn">Ver Detalles</a>
+            </div>
+          </div>
+        {% empty %}
+          <p>No tienes libros favoritos.</p>
+        {% endfor %}
+      </div>
+    </div>
+    
+    <div class="profile-section">
+      <h3>Mis Reseñas ({{ resenas.count }})</h3>
+      {% for resena in resenas %}
+        <div class="review-item">
+          <div class="review-header">
+            <span class="review-user">Para: {{ resena.libro.titulo }}</span>
+            <span class="review-date">{{ resena.fecha_creacion|date:"d M Y" }}</span>
+          </div>
+          <div class="rating">
+            {% with ''|center:resena.rating as range %}
+              {% for _ in range %}
+                <i class="fas fa-star"></i>
+              {% endfor %}
+            {% endwith %}
+          </div>
+          <p>{{ resena.comentario }}</p>
+        </div>
+      {% empty %}
+        <p>No has escrito ninguna reseña.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

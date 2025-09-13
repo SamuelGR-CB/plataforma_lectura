@@ -1,0 +1,101 @@
+{% extends 'libros/base.html' %}
+
+{% block content %}
+<div class="search-container">
+  <h2>Búsqueda Avanzada</h2>
+  
+  <form method="get" action="{% url 'buscar' %}" id="advancedSearchForm">
+    <div class="form-group">
+      <label for="title">Título:</label>
+      <input type="text" id="title" name="q" value="{{ query }}">
+    </div>
+    
+    <div class="form-group">
+      <label for="author">Autor:</label>
+      <input type="text" id="author" name="autor" value="{{ filtros.autor }}">
+    </div>
+    
+    <div class="form-group">
+      <label for="category">Categoría:</label>
+      <select id="category" name="categoria">
+        <option value="">Todas las categorías</option>
+        {% for categoria in categorias %}
+          <option value="{{ categoria.nombre }}" {% if filtros.categoria == categoria.nombre %}selected{% endif %}>
+            {{ categoria.nombre }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="genre">Género:</label>
+      <input type="text" id="genre" name="genero" value="{{ filtros.genero }}">
+    </div>
+    
+    <div class="form-group">
+      <label for="minYear">Año de publicación:</label>
+      <div class="year-range">
+        <input type="number" id="minYear" name="min_anio" placeholder="Desde" min="1900" max="2025" value="{{ filtros.min_anio }}">
+        <span>a</span>
+        <input type="number" id="maxYear" name="max_anio" placeholder="Hasta" min="1900" max="2025" value="{{ filtros.max_anio }}">
+      </div>
+    </div>
+    
+    <div class="form-group">
+      <label for="language">Idioma:</label>
+      <select id="language" name="idioma">
+        <option value="">Todos los idiomas</option>
+        <option value="Español" {% if filtros.idioma == "Español" %}selected{% endif %}>Español</option>
+        <option value="Inglés" {% if filtros.idioma == "Inglés" %}selected{% endif %}>Inglés</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="minRating">Rating mínimo: <span id="ratingValue">{{ filtros.min_rating }}</span></label>
+      <input type="range" id="minRating" name="min_rating" min="0" max="5" step="0.5" value="{{ filtros.min_rating }}">
+    </div>
+    
+    <button type="submit" class="btn">Buscar</button>
+    <button type="reset" class="btn btn-danger">Limpiar</button>
+  </form>
+  
+  <h3>Resultados de búsqueda ({{ libros.count }})</h3>
+  <div class="book-list">
+    {% for libro in libros %}
+      <div class="book-item">
+        <img src="{% if libro.imagen %}{{ libro.imagen.url }}{% else %}/static/images/default-book.jpg{% endif %}" alt="Portada de {{ libro.titulo }}">
+        <div class="book-item-content">
+          <span class="book-category">{{ libro.categoria.nombre }}</span>
+          <h3>{{ libro.titulo }}</h3>
+          <p class="book-meta"><strong>Autor:</strong> {{ libro.autor.nombre }} | <strong>Publicado:</strong> {{ libro.fecha_publicacion }}</p>
+          <div class="rating">
+            {% with ''|center:libro.rating as range %}
+              {% for _ in range %}
+                <i class="fas fa-star"></i>
+              {% endfor %}
+            {% endwith %}
+            {% if libro.rating|floatformat:0 != libro.rating %}
+              <i class="fas fa-star-half-alt"></i>
+            {% endif %}
+            <span>({{ libro.rating }})</span>
+          </div>
+          <p class="book-description">{{ libro.descripcion|truncatewords:30 }}</p>
+          <a href="{% url 'detalle_libro' libro.id %}" class="btn">Ver Detalles</a>
+        </div>
+      </div>
+    {% empty %}
+      <p>No se encontraron libros que coincidan con tu búsqueda.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  // Control deslizante de rating
+  const ratingSlider = document.getElementById('minRating');
+  const ratingValue = document.getElementById('ratingValue');
+  
+  ratingSlider.addEventListener('input', function() {
+    ratingValue.textContent = this.value;
+  });
+</script>
+{% endblock %}

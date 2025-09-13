@@ -1,0 +1,102 @@
+{% extends 'libros/base.html' %}
+
+{% block content %}
+<div class="book-details-container">
+  <div class="book-header">
+    <img src="{% if libro.imagen %}{{ libro.imagen.url }}{% else %}/static/images/default-book.jpg{% endif %}" alt="Portada de {{ libro.titulo }}" class="book-image">
+    <div class="book-info">
+      <h2>{{ libro.titulo }}</h2>
+      <p><strong>Autor:</strong> {{ libro.autor.nombre }}</p>
+      <p><strong>Publicado:</strong> {{ libro.fecha_publicacion }}</p>
+      <p><strong>Categoría:</strong> {{ libro.categoria.nombre }}</p>
+      <p><strong>Rating:</strong> 
+        <span class="rating">
+          {% with ''|center:libro.rating as range %}
+            {% for _ in range %}
+              <i class="fas fa-star"></i>
+            {% endfor %}
+          {% endwith %}
+          {% if libro.rating|floatformat:0 != libro.rating %}
+            <i class="fas fa-star-half-alt"></i>
+          {% endif %}
+          ({{ libro.rating }})
+        </span>
+      </p>
+      <p><strong>Páginas:</strong> {{ libro.paginas }}</p>
+      <p><strong>Idioma:</strong> {{ libro.idioma }}</p>
+      <p><strong>Editorial:</strong> {{ libro.editorial }}</p>
+      <p><strong>ISBN:</strong> {{ libro.isbn }}</p>
+      
+      {% if user.is_authenticated %}
+        <form action="{% url 'agregar_favorito' libro.id %}" method="post" style="display: inline;">
+          {% csrf_token %}
+          {% if libro in user.perfilusuario.libros_favoritos.all %}
+            <button type="submit" class="btn btn-danger">Quitar de favoritos</button>
+          {% else %}
+            <button type="submit" class="btn">Agregar a favoritos</button>
+          {% endif %}
+        </form>
+      {% endif %}
+      
+      {% if libro.enlace_descarga %}
+        <a href="{{ libro.enlace_descarga }}" class="btn" download>Descargar Libro</a>
+      {% endif %}
+    </div>
+  </div>
+  
+  <div class="book-description">
+    <h3>Descripción</h3>
+    <p>{{ libro.descripcion }}</p>
+  </div>
+  
+  <div class="book-genres">
+    <h3>Géneros</h3>
+    {% for genero in libro.generos.split %}
+      <span class="genre-tag">{{ genero }}</span>
+    {% endfor %}
+  </div>
+  
+  <div class="book-reviews">
+    <h3>Reseñas ({{ libro.resenas.count }})</h3>
+    
+    {% if user.is_authenticated %}
+      <div class="review-form">
+        <h4>Escribir una reseña</h4>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="id_rating">Rating:</label>
+            {{ form.rating }}
+          </div>
+          <div class="form-group">
+            <label for="id_comentario">Comentario:</label>
+            {{ form.comentario }}
+          </div>
+          <button type="submit" class="btn">Enviar Reseña</button>
+        </form>
+      </div>
+    {% else %}
+      <p>Debes <a href="{% url 'login' %}">iniciar sesión</a> para escribir una reseña.</p>
+    {% endif %}
+    
+    {% for resena in resenas %}
+      <div class="review-item">
+        <div class="review-header">
+          <span class="review-user">{{ resena.usuario.username }}</span>
+          <span class="review-date">{{ resena.fecha_creacion|date:"d M Y" }}</span>
+        </div>
+        <div class="rating">
+          {% with ''|center:resena.rating as range %}
+            {% for _ in range %}
+              <i class="fas fa-star"></i>
+            {% endfor %}
+          {% endwith %}
+        </div>
+        <p>{{ resena.comentario }}</p>
+      </div>
+    {% empty %}
+      <p>No hay reseñas para este libro.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
